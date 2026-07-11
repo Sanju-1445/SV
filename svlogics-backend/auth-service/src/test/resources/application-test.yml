@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:16:///authdb?TC_DAEMON=true
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+    username: test
+    password: test
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: localhost
+      port: 6370  # Will be overridden by test setup
+
+jwt:
+  secret: test-secret-key-that-is-long-enough-for-hmac-sha256-at-least-32-chars
+  access-token-expiry-ms: 900000
+  refresh-token-expiry-days: 7
+
+cookie:
+  secure: false
+  domain: localhost
+  same-site: Strict
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false

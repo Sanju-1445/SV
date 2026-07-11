@@ -1,0 +1,12 @@
+server:
+  port: ${MEDIA_SERVICE_PORT:8086}
+
+spring:
+  application:
+    name: media-service
+
+jwt:
+  secret: ${JWT_SECRET:CHANGE_ME_USE_STRONG_RANDOM_SECRET_AT_LEAST_256_BITS}
+
+internal:
+  service-secret: ${INTERNAL_SERVICE_SECRET:CHANGE_ME_INTERNAL_SECRET}
