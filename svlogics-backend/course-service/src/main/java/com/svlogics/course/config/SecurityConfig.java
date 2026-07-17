@@ -1,4 +1,4 @@
-﻿package com.svlogics.course.config;
+package com.svlogics.course.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

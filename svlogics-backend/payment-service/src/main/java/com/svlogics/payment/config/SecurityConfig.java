@@ -1,4 +1,4 @@
-﻿package com.svlogics.payment.config;
+package com.svlogics.payment.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

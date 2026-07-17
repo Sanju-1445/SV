@@ -3,19 +3,17 @@
 # Start everything: docker compose up -d
 # =============================================
 
-version: "3.9"
-
 x-common-env: &common-env
   POSTGRES_HOST: postgres
   POSTGRES_PORT: 5432
   POSTGRES_USER: ${POSTGRES_USER:-svlogics}
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-svlogics_secret_change_me}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-svlogics_Test123}
   REDIS_HOST: redis
   REDIS_PORT: 6379
   EUREKA_SERVER_URL: http://eureka-server:8761/eureka
   CONFIG_SERVER_URL: http://config-server:8888
-  JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_USE_STRONG_RANDOM_SECRET_AT_LEAST_256_BITS_FOR_DEV}
-  INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-CHANGE_ME_INTERNAL_SECRET_DEV}
+  JWT_SECRET: ${JWT_SECRET:-30d6a36b90d0957fb7cd4ebe54f5b4e5eec96fed4bef4ff4c3e84e799c73b542}
+  INTERNAL_SERVICE_SECRET: ${INTERNAL_SERVICE_SECRET:-3a6318f8ade73b694c7705b50dcf232328a195abdb236541724aeca3fd08ab1a}
   COOKIE_SECURE: "false"
   COOKIE_DOMAIN: localhost
   COOKIE_SAME_SITE: Strict
@@ -24,7 +22,7 @@ x-spring-healthcheck: &spring-healthcheck
   interval: 15s
   timeout: 10s
   retries: 5
-  start_period: 40s
+  start_period: 60s
 
 services:
 
@@ -35,13 +33,14 @@ services:
     container_name: svlogics-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-svlogics}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-svlogics_secret_change_me}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-svlogics_Test123}
       POSTGRES_DB: postgres
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      # init.sh (bash script) creates all per-service databases on first run
+      - ./infra/postgres/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-svlogics}"]
       interval: 10s
@@ -286,10 +285,15 @@ services:
     ports:
       - "5173:5173"
     environment:
-      VITE_API_BASE_URL: http://localhost:8080
+      # Must use Docker service name so the Vite proxy can reach the gateway
+      # from inside the container network (localhost:8080 is unreachable there)
+      VITE_API_BASE_URL: http://api-gateway:8080
     volumes:
       - ./svlogics-web-main:/app
       - /app/node_modules
+    depends_on:
+      api-gateway:
+        condition: service_healthy
     networks:
       - svlogics-net
 
@@ -302,10 +306,13 @@ services:
     ports:
       - "5174:5174"
     environment:
-      VITE_API_BASE_URL: http://localhost:8080
+      VITE_API_BASE_URL: http://api-gateway:8080
     volumes:
       - ./svlogics-web-admin:/app
       - /app/node_modules
+    depends_on:
+      api-gateway:
+        condition: service_healthy
     networks:
       - svlogics-net
 
