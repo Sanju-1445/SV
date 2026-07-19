@@ -24,6 +24,13 @@ export const useAuthStore = create<AuthState>()(
       setLoading: (isLoading) => set({ isLoading }),
       logout: () => set({ user: null }),
     }),
-    { name: 'svlogics-admin-auth', partialize: (s) => ({ user: s.user }) }
+    {
+      name: 'svlogics-admin-auth',
+      partialize: (s) => ({ user: s.user }),
+      // Set isLoading=false after Zustand rehydrates from localStorage
+      onRehydrateStorage: () => (state) => {
+        if (state) state.isLoading = false
+      },
+    }
   )
 )

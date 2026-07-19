@@ -1,7 +1,6 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080',
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
 })
@@ -15,7 +14,10 @@ api.interceptors.response.use(
         await api.post('/api/v1/auth/refresh')
         return api(error.config)
       } catch {
-        window.location.href = '/login'
+        // Only redirect to login if we're NOT already there (prevents infinite reload loop)
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login'
+        }
       }
     }
     return Promise.reject(error)
